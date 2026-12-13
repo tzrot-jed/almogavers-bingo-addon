@@ -29,7 +29,7 @@ ns.BoardText = {
 }
 
 ns.Teams = {
-  names = { "Els Burinots", "Equip 2", "Icathia Raiders", "Equip 4", "Equip 5", "Paneroles Famolenques", "Escudella d'hòsties", "Els Mastegots" },
+  names = { "Els Burinots", "Equip 2", "Icathia Raiders", "Esguerramantes", "Equip 5", "Paneroles Famolenques", "Escudella d'hòsties", "Els Mastegots" },
   colors = { "3fa7a0", "c75c5c", "8f7ad6", "d9a441", "5b8fd6", "6fae4f", "c77dbb", "e07b39" },
   byTag = {
   },
