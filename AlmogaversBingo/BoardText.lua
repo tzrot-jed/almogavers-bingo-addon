@@ -1,0 +1,36 @@
+-- Generated from data/board.json by scripts/build-addon-text.js. Don't edit by hand.
+local _, ns = ...
+ns.BoardText = {
+  ["murlocs"] = { name = "Caçador de murlocs", desc = "Mata murlocs de qualsevol tipus. Compten les morts on tu o el teu grup doneu el cop final. Compta el total de l'equip.", hint = "Les costes de Westfall i Loch Modan en van plenes.", tiers = { "400 murlocs", "1200 murlocs", "2400 murlocs" } },
+  ["quests"] = { name = "Aventurer", desc = "Entrega missions durant l'esdeveniment, de qualsevol zona i nivell. Compta el total de l'equip.", hint = "Qualsevol missió compta, des dels encàrrecs més senzills fins a les cadenes llargues.", tiers = { "120 missions", "480 missions", "1200 missions" } },
+  ["instance"] = { name = "Bosses d'instància", desc = "Mata bosses dins de dungeons o raids: qualsevol boss, de qualsevol nivell.", hint = "Les dungeons baixes es fan ràpid amb un personatge de nivell alt.", tiers = { "20 bosses", "50 bosses", "100 bosses" } },
+  ["recipes1"] = { name = "Caçador de receptes I", desc = "Saqueja receptes de la llista. Comprades a la casa de subhastes no compten.\n- Plano: fermentador\n- Plano: yunque\n- Plano: jardín de piedra\n- Plano: invernadero\n- Plano: guía de campo\n- Plano: rueca", hint = "Mireu a quins enemics cau cada recepta abans de sortir a farmejar.", tiers = { "1 recepta", "3 diferents", "Les 6" } },
+  ["hug"] = { name = "Abraçada fúnebre", desc = "Fes /hug a un jugador de l'Horda mort. Ha de ser el seu cos, abans que alliberi l'esperit.", hint = "Sigues ràpid: quan alliberen l'esperit ja no el pots seleccionar.", tiers = { "Abraça'n 1", "10 de diferents", "20 de diferents" } },
+  ["gather"] = { name = "Recol·lector", desc = "Recull nodes d'herbes o de mineria: compta la que arribi més lluny de les dues. Compta el total de l'equip.", hint = "Combina-ho amb el que ja facis: pujar de nivell i recollir alhora.", tiers = { "120 nodes", "480 nodes", "1200 nodes" } },
+  ["worlddrop"] = { name = "Drop del món", desc = "Saqueja un objecte BoE d'un enemic. Les recompenses de missions no compten.", hint = "Els elits i els rares tenen més probabilitat.", tiers = { "Verd", "Blau", "Èpic" } },
+  ["favor"] = { name = "Favor de mercader", desc = "Aconsegueix Favor de mercader, la moneda de l'Autoritat Comercial d'Azeroth. Compta el que guanyis des de l'inici de l'esdeveniment.", hint = "Els encàrrecs de l'Autoritat Comercial en donen.", tiers = { "100 favors", "500 favors", "1000 favors" } },
+  ["enemy"] = { name = "Terres enemigues", desc = "Endinsa't en territori de l'Horda.", hint = "Aneu en grup. Els mestres de vol tenen guàrdies a prop.", tiers = { "Entra a Lordaeron", "Mata un mestre de vol de l'Horda", "Mata'n 20 (pot ser el mateix)" } },
+  ["rare"] = { name = "Caçador de rares", desc = "Mata enemics rars (marc platejat al retrat).", hint = "Un addon de rares o fer una volta per les zones poc visitades ajuda molt.", tiers = { "3 rares", "10 rares", "Un rare elit" } },
+  ["fishing"] = { name = "Pesca", desc = "Puja l'habilitat de pesca.", hint = "Pesca en aigües del teu nivell per pujar més ràpid.", tiers = { "100", "200", "300" } },
+  ["pub"] = { name = "Ruta de tavernes", desc = "Seu en cadires diferents de la taverna del Casc Antic de Ventormenta (Casco Antiguo / Old Town).", hint = "L'addon compta cada seient diferent i fa la captura quan t'hi asseus.", tiers = { "3 seients", "9 seients", "19 seients" } },
+  ["free"] = { name = "Casella lliure", desc = "Foto de l'equip al complet. Compta com a completada per a les línies." },
+  ["roof"] = { name = "Teulada de Goldshire", desc = "Puja a la teulada de la taverna de Goldshire.", hint = "No és tan impossible com sembla. Mireu els turons del darrere.", tiers = { "Arriba-hi", "Amb 2 companys", "Tot l'equip a dalt" } },
+  ["honor"] = { name = "Honor", desc = "Aconsegueix morts honorables, a qualsevol lloc. Compta el total de l'equip.", hint = "Els battlegrounds són la via més segura.", tiers = { "160 HK", "600 HK", "1600 HK" } },
+  ["craft"] = { name = "Artesà solidari", desc = "Fabrica objectes blaus que es puguin fer servir i diposita'ls al banc del gremi. Compta el total de l'equip.", hint = "Pregunteu al gremi què necessita abans de fabricar.", tiers = { "2 objectes blaus", "6 objectes blaus", "16 objectes blaus" } },
+  ["cookmed"] = { name = "Cuiner i metge", desc = "Puja Cuina i Primers auxilis. Han d'arribar les dues al nivell.", hint = "Els embenatges i el menjar que fabriquis els pots donar a l'equip.", tiers = { "Les dues a 150", "Les dues a 225", "Les dues a 300" } },
+  ["library"] = { name = "Biblioteca de la Torre dels Mags", desc = "Lliura llibres a la Torre dels Mags de Ventormenta. Compta el total de l'equip.", hint = "Els llibres cauen per tot el món. Guardeu-los per a l'equip.", tiers = { "4 llibres", "10 llibres", "20 llibres" } },
+  ["flyer"] = { name = "Viatger freqüent", desc = "Temps total volant durant l'esdeveniment. Compta el total de l'equip.", hint = "Cada vol en mestre de vol o en muntura voladora suma. Compta el temps de tot l'equip.", tiers = { "50 min", "240 min", "720 min" } },
+  ["wpvp"] = { name = "PvP al món", desc = "Morts honorables fora dels battlegrounds. Pot ser el mateix jugador més d'un cop. Compta el total de l'equip.", hint = "Stranglethorn i Hillsbrad sempre estan moguts.", tiers = { "40 HK", "120 HK", "320 HK" } },
+  ["levelup"] = { name = "Pujar de nivell", desc = "Nivells guanyats durant l'esdeveniment, comptats des del nivell que tenia cada personatge a l'inici. Compta el total de l'equip, alts inclosos.", hint = "Els nivells baixos pugen més ràpid: un alt nou suma tant com el principal.", tiers = { "+25 nivells", "+60 nivells", "+120 nivells" } },
+  ["processor"] = { name = "Mestre artesà", desc = "Puja una professió de fabricació: Alquímia, Ferreria, Encantament, Enginyeria, Pelleteria o Sastreria. Les de recol·lecció no compten.", hint = "Compreu materials a la casa de subhastes si no recolliu.", tiers = { "150", "225", "300" } },
+  ["recipes2"] = { name = "Caçador de receptes II", desc = "Saqueja receptes de la llista. Comprades a la casa de subhastes no compten.\n- Plano: recuperador Arcano\n- Plano: robot de reparaciones\n- Plano: estudio sobre toxinas\n- Plano: expositor de pesca\n- Plano: bastidor para pieles", hint = "Algunes cauen a dungeons: combineu-ho amb Bosses d'instància.", tiers = { "1 recepta", "3 diferents", "Les 5" } },
+  ["catala"] = { name = "Ambaixador del català", desc = "Aconsegueix que algú de fora del gremi digui alguna cosa en català al món obert. No valen alts de membres del gremi.", hint = "Pregunta-li com es diu \"gràcies\" en català.", tiers = { "1 jugador", "4 jugadors diferents", "8 jugadors diferents" } },
+  ["diplomacy"] = { name = "Diplomàcia", desc = "Aconsegueix que un jugador de l'Horda et faci /wave.", hint = "Saluda tu primer. La cortesia és universal.", tiers = { "2 jugadors de l'Horda", "5 de diferents", "12 de diferents" }, revealAt = 1797357600 },
+}
+
+ns.Teams = {
+  names = { "Els Burinots", "Equip 2", "Icathia Raiders", "Equip 4", "Equip 5", "Paneroles Famolenques", "Escudella d'hòsties", "Els Mastegots" },
+  colors = { "3fa7a0", "c75c5c", "8f7ad6", "d9a441", "5b8fd6", "6fae4f", "c77dbb", "e07b39" },
+  byTag = {
+  },
+}
