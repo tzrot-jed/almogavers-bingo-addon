@@ -175,6 +175,8 @@ ns.Config = {
     391, 519, 520, 10323, 7015, 1259, 14230, 14276, 950, 6243, 3654,
     -- Forever only: Mudfin (Aletalodo) Oracle and Warrior, Dustwallow Marsh (Wowhead Forever)
     258573, 258574,
+    -- Forever only: Vile Fin (Anca Vil) Attacker and Seer, Tirisfal Glades (Forever 1.60.1)
+    250283, 250282,
   },
 
   -- Name patterns (Lua patterns), English and Spanish clients.
