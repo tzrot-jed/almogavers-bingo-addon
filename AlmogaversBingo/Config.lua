@@ -36,7 +36,7 @@ ns.Config = {
                               273141,   -- Plano: expositor de pesca (Fishing Rack): to confirm
                               273096 } },  -- Plano: bastidor para pieles
     hug       = { id = "hug", name = "Abraçada fúnebre", tiers = { 1, 10, 20 } },
-    gather    = { id = "gather", name = "Recol·lector", herbTiers = { 120, 480, 1200 }, mineTiers = { 120, 480, 1200 } },
+    gather    = { id = "gather", name = "Recol·lector", tiers = { 120, 480, 1200 } },  -- herbs + ore
     worlddrop = { id = "worlddrop", name = "Drop del món", minQuality = 2 },  -- 2 green, 3 blue, 4 epic
     -- Merchant's Favor (currency 3402, Azeroth Commerce Authority): amount earned during the event.
     favor     = { id = "favor", name = "Favor de mercader", currencyID = 3402, tiers = { 100, 500, 1000 } },
@@ -118,8 +118,7 @@ ns.Config = {
     { id = "instance",  key = "bosses" },
     { id = "recipes1",  key = "recipes1" },
     { id = "hug",       key = "hugs" },
-    { id = "gather",    key = "herbs", name = "Recol·lector: herbes", tiers = { 120, 480, 1200 } },
-    { id = "gather",    key = "ore",   name = "Recol·lector: mineria", tiers = { 120, 480, 1200 } },
+    { id = "gather",    key = "nodes" },
     { id = "worlddrop", kind = "proofs", note = "verd, blau o èpic" },
     { id = "favor",     key = "favor" },
     { id = "enemy",     key = "fmkills", name = "Terres enemigues: mestres de vol morts", tiers = { 1, 20 },
@@ -143,8 +142,10 @@ ns.Config = {
 
   -- Counters the team adds up: each member sends a screenshot of the board panel and organizers
   -- sum the numbers. The panel marks these rows "(equip)" and shows the team tiers.
-  pooled = { murlocs = true, quests = true, herbs = true, ore = true, honor = true, wpvp = true,
-             craft = true, library = true, fly = true, levels = true },
+  pooled = { murlocs = true, quests = true, nodes = true, honor = true, wpvp = true,
+             craft = true, library = true, fly = true, levels = true,
+             -- Different recipes across the team: one that two members have counts once.
+             recipes1 = true, recipes2 = true },
 
   -- Murlocs whose name doesn't say "murloc", by NPC ID (works in any client language).
   -- IDs from Wowhead Classic; names from warcraft.wiki.gg tribe pages.

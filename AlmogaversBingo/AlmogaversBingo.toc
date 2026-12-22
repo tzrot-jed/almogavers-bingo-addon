@@ -2,7 +2,7 @@
 ## Title: Almogàvers Bingo
 ## Notes: Detecta les fites del bingo de la guild, mostra el text de prova i fa una captura.
 ## Author: Almogàvers
-## Version: 1.10
+## Version: 1.11
 ## IconTexture: Interface\AddOns\AlmogaversBingo\Media\shield
 ## SavedVariables: AlmogaversBingoDB
 

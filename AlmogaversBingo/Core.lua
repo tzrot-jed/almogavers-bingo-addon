@@ -495,14 +495,19 @@ local function scanSkills()
   return out
 end
 
+-- Lifetime honorable kills; nil when the client won't say (a secret value, as in PvP instances).
 local function hkCount()
-  if GetPVPLifetimeStats then return (GetPVPLifetimeStats()) or 0 end
-  return 0
+  local hk = GetPVPLifetimeStats and GetPVPLifetimeStats()
+  if issecretvalue and issecretvalue(hk) then return nil end
+  return hk or 0
 end
 
 -- This character's starting points, the first time it plays while tracking is on.
 local function initChar(silent)
-  CH.base = { level = UnitLevel("player"), hk = hkCount(), skills = {} }
+  local hk = hkCount()
+  CH.base = { level = UnitLevel("player"), hk = hk or 0, skills = {} }
+  -- No total yet (just logged in, or in a battleground): the first real one is the starting point.
+  CH.hkUnsure = (not hk or (hk == 0 and ns.hk.settling)) or nil
   for name, s in pairs(scanSkills()) do CH.base.skills[name] = s.level end
   CH.lastHK = CH.base.hk
   -- Merchant's Favor held at the start: only what's earned from here counts.
@@ -753,7 +758,7 @@ end
 local lootedSources = {}
 local function onLootReady()
   if not on() then return end
-  local herb, mine, drops, best, sourceType, sourceGUID = false, false, {}, 0, nil, nil
+  local node, drops, best, sourceType, sourceGUID = false, {}, 0, nil, nil
   local tradeClass = (Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods) or 7
   for slot = 1, GetNumLootItems() do
     local guid = GetLootSourceInfo and GetLootSourceInfo(slot)
@@ -761,8 +766,7 @@ local function onLootReady()
     local link = GetLootSlotLink(slot)
     if link then
       local itemID, _, _, _, _, classID, subclassID = GetItemInfoInstant(link)
-      if classID == tradeClass and subclassID == 9 then herb = true end
-      if classID == tradeClass and subclassID == 7 then mine = true end
+      if classID == tradeClass and (subclassID == 9 or subclassID == 7) then node = true end  -- herb or ore
       local quality = select(5, GetLootSlotInfo(slot))
       if sourceType ~= "GameObject" and quality and quality >= T.worlddrop.minQuality then
         local bindType = select(14, GetItemInfo(link))
@@ -782,9 +786,9 @@ local function onLootReady()
   if not sourceGUID or lootedSources[sourceGUID] then return end
   lootedSources[sourceGUID] = true
 
-  if sourceType == "GameObject" then
-    if herb then bump("herbs", "gather", 1, T.gather.herbTiers, "Herbes recollides") end
-    if mine then bump("ore", "gather", 1, T.gather.mineTiers, "Nodes de mineria") end
+  -- Once per node: a vein that takes several hits counts on the first (lootedSources).
+  if sourceType == "GameObject" and node then
+    bump("nodes", "gather", 1, T.gather.tiers, "Nodes recollits")
   end
 end
 
@@ -838,17 +842,59 @@ local function onCurrencyChanged()
   if hit then proof("favor", "Favor de mercader guanyat: " .. gained .. " (en tens " .. have .. ")" .. tierText) end
 end
 
-local function onHonorChanged()
-  if not on() then return end
+-- Honorable kills. The game only gives a lifetime total, so a kill's place is where you are when the
+-- total goes up. After a battleground (or a login) the total can catch up late with kills made there:
+-- while `settling`, new kills count for Honor but never for world PvP. In ns, not locals: the main
+-- chunk is near Lua's 200-local limit.
+ns.hk = { settling = true, wait = 10, token = 0 }
+function ns.hk.inBattleground()
+  local _, instType = IsInInstance()
+  if instType == "pvp" or instType == "arena" then return true end
+  if C_PvP and C_PvP.IsBattleground and C_PvP.IsBattleground() then return true end
+  for i = 1, (GetMaxBattlefieldID and GetMaxBattlefieldID() or 0) do
+    if GetBattlefieldStatus(i) == "active" then return true end
+  end
+  return false
+end
+-- Counts the kills since the last reading. False when there's no usable total yet: the last one
+-- stays, since a lifetime total never goes down (0 = not loaded).
+function ns.hk.read()
   local hk = hkCount()
+  if not hk or hk < (CH.lastHK or 0) then return false end
   local delta = hk - (CH.lastHK or hk)
   CH.lastHK = hk
-  if delta <= 0 then return end
+  if CH.hkUnsure then
+    if hk > 0 then CH.base.hk, CH.hkUnsure = hk, nil end
+    return true
+  end
+  if delta <= 0 then return true end
   bump("honor", "honor", delta, T.honor.tiers, "HK durant l'esdeveniment")
-  local _, instType = IsInInstance()
-  if instType ~= "pvp" and instType ~= "arena" then
+  if not ns.hk.settling then
     bump("wpvp", "wpvp", delta, T.wpvp.tiers, "HK fora de battlegrounds", where())
   end
+  return true
+end
+-- Every loading screen, login included.
+function ns.hk.onEnterWorld()
+  ns.hk.token = ns.hk.token + 1
+  if ns.hk.inBattleground() then ns.hk.settling = true; return end
+  if ns.hk.settling then ns.hk.settleLater() end
+end
+-- Once out in the world for a while: takes in whatever was pending, then world PvP counts again.
+function ns.hk.settleLater()
+  local token = ns.hk.token
+  C_Timer.After(ns.hk.wait, function()
+    if token ~= ns.hk.token then return end  -- another loading screen since
+    if ns.hk.inBattleground() or (on() and not ns.hk.read()) then ns.hk.settleLater(); return end
+    if on() then CH.hkUnsure = nil end  -- still 0: a character with no kills
+    ns.hk.settling = false
+  end)
+end
+
+local function onHonorChanged()
+  if not on() then return end
+  if ns.hk.inBattleground() then ns.hk.settling = true end
+  ns.hk.read()
 end
 
 -- Which bingo tile a profession counts for (nil = none: gathering, weapon skills...).
@@ -1335,9 +1381,9 @@ local function status()
     return
   end
   local c = DB.counts
-  say(("Actiu des de %s · murlocs %d · missions %d · rares %d · HK %d (%d al món) · herbes %d · mineria %d · vol %d min"):format(
+  say(("Actiu des de %s · murlocs %d · missions %d · rares %d · HK %d (%d al món) · nodes %d · vol %d min"):format(
     date("%d/%m %H:%M", DB.startAt), c.murlocs or 0, c.quests or 0, c.rare or 0, c.honor or 0, c.wpvp or 0,
-    c.herbs or 0, c.ore or 0, floor((DB.flySeconds or 0) / 60)))
+    c.nodes or 0, floor((DB.flySeconds or 0) / 60)))
 end
 
 ------------------------------------------------------------------------
@@ -1365,7 +1411,7 @@ local demoMode = false
 local DEMO_NAMES = {
   { "Rei dels pastissos", "pastissos" }, { "Col·leccionista de barrets", "barrets" },
   { "Guardià del far", "far" }, { "Bard de la plaça", "bard" }, { "Domador de gats", "gats" },
-  { "Jardiner reial: roses", "jardi" }, { "Jardiner reial: tulipes", "jardi" },
+  { "Jardiner reial", "jardi" },
   { "Caçador de fantasmes", "fantasmes" }, { "Contrabandista de formatge", "formatge" },
   { "Explorador de coves", "coves" }, { "Mestre d'escacs", "escacs" }, { "Pintor de murals", "murals" },
   { "Ballarí de sardanes", "sardanes" }, { "Mag de fira", "fira" }, { "Corredor de fons", "fons" },
@@ -1375,7 +1421,7 @@ local DEMO_NAMES = {
   { "Músic ambulant", "musica" }, { "Herbolari errant", "herbes" },
 }
 local DEMO = {
-  murlocs = 180, quests = 120, instance = 2, recipes1 = 3, hugs = 1, herbs = 140, ore = 260,
+  murlocs = 180, quests = 120, instance = 2, recipes1 = 3, hugs = 1, nodes = 400,
   worlddrop = 1, favor = 230, fmkills = 1, rare = 3, fishing = { 210, 2 }, chairs = 9, roof = 1,
   honor = 60, craft = 2, cookmed = { 180, 1 }, library = 4, fly = 45, wpvp = 12, levels = 6,
   processor = { 300, 3 }, recipes2 = 5, catalans = 2, waves = 3,
@@ -2092,6 +2138,7 @@ local handlers = {
   INSTANCE_ENCOUNTER_ENGAGE_UNIT = onBossFrames,
   QUEST_TURNED_IN = onQuestTurnedIn,
   PLAYER_PVP_KILLS_CHANGED = onHonorChanged,
+  PLAYER_ENTERING_WORLD = ns.hk.onEnterWorld,
   SKILL_LINES_CHANGED = onSkillsChanged,
   PLAYER_LEVEL_UP = onLevelUp,
   TRADE_SKILL_SHOW = function() ns.tradeSkillOpen = true end,
@@ -2326,6 +2373,16 @@ f:SetScript("OnEvent", function(_, event, ...)
     restorePos(tr, "trackPos")
     restorePos(ov, "proofPos")
     restorePos(board, "boardPos")
+    -- Up to 1.10 herbs and ore were counted apart: add them up once. Tiers either one had reached
+    -- stay marked, so they aren't announced again.
+    if not DB.counts.nodes and (DB.counts.herbs or DB.counts.ore) then
+      DB.counts.nodes = (DB.counts.herbs or 0) + (DB.counts.ore or 0)
+      for i in ipairs(T.gather.tiers) do
+        local h, o = tonumber(DB.done["herbs:" .. i]) or 0, tonumber(DB.done["ore:" .. i]) or 0
+        if h > 0 or o > 0 then DB.done["nodes:" .. i] = math.max(h, o) end
+      end
+      if DB.lastTrack and DB.lastTrack.tile == "gather" then DB.lastTrack = nil end
+    end
     -- Counts kept by older versions only as sets or seconds.
     for set, values in pairs(DB.seen) do
       local n = 0
